@@ -20,9 +20,22 @@ jobs:
           echo "$HOME/gradle-4.9/bin" >> $GITHUB_PATH
       - name: Descompactar o projeto
         run: unzip -o project.zip -d mod
-      - name: Compilar
+      - name: Compilar (tenta varias versoes do Forge)
         working-directory: mod
-        run: gradle build --no-daemon --stacktrace
+        run: |
+          cp build.gradle build.gradle.orig
+          for v in 14.23.4.2705 14.23.5.2768 14.23.5.2811 14.23.5.2838 14.23.5.2847 14.23.5.2855; do
+            echo "=== Tentando Forge 1.12.2-$v ==="
+            rm -rf build .gradle
+            cp build.gradle.orig build.gradle
+            sed -i "s/14.23.5.2860/$v/" build.gradle
+            if gradle build --no-daemon --stacktrace; then
+              echo "=== Compilou com Forge 1.12.2-$v ==="
+              exit 0
+            fi
+          done
+          echo "=== Nenhuma versao funcionou ==="
+          exit 1
       - name: Guardar o jar
         uses: actions/upload-artifact@v4
         with:
