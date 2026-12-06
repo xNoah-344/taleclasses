@@ -20,17 +20,17 @@ jobs:
           echo "$HOME/gradle-4.9/bin" >> $GITHUB_PATH
       - name: Descompactar o projeto
         run: unzip -o project.zip -d mod
-      - name: Compilar (tenta varias versoes do Forge)
+      - name: Compilar (tenta versoes do Forge)
         working-directory: mod
         run: |
           cp build.gradle build.gradle.orig
-          for v in 14.23.5.2847 14.23.4.2705 14.23.5.2838 14.23.5.2768 14.23.5.2811 14.23.5.2855; do
+          for v in 14.23.5.2847 14.23.4.2705; do
             echo "=== Tentando Forge 1.12.2-$v ==="
             rm -rf build .gradle
             cp build.gradle.orig build.gradle
             sed -i "s/net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT/com.anatawa12.forge:ForgeGradle:2.3-1.0.1/" build.gradle
             sed -i "s/14.23.5.2860/$v/" build.gradle
-            if gradle build --no-daemon --stacktrace > "../tentativa-$v.log" 2>&1; then
+            if gradle setupCIWorkspace build --no-daemon --stacktrace > "../tentativa-$v.log" 2>&1; then
               echo "=== Compilou com Forge 1.12.2-$v ==="
               tail -5 "../tentativa-$v.log"
               exit 0
@@ -40,7 +40,8 @@ jobs:
           echo "=== RESUMO DOS ERROS ==="
           for f in ../tentativa-*.log; do
             echo "##### $f"
-            grep -A4 "What went wrong" "$f"
+            grep -A3 "What went wrong" "$f"
+            grep -A3 " error:" "$f" | head -40
           done
           exit 1
       - name: Guardar o jar
